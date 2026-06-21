@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoVault | CSE447 Lab Demo</title>
+  <meta name="description" content="A secure web application demonstrating applied cryptography for CSE447.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Dynamic Animated Background -->
+  <div class="bg-mesh">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-layout">
+    
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      <header class="app-header">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <h1>CryptoVault</h1>
+        </div>
+        <div class="header-nav" id="header-nav">
+          <!-- Auth / Profile links injected by JS -->
+        </div>
+      </header>
+
+      <div class="view-container">
+        
+        <!-- ════════ AUTHENTICATION VIEW ════════ -->
+        <section id="view-auth" class="view active">
+          <div class="auth-card glass-panel">
+            <div class="auth-tabs">
+              <button class="tab-btn active" data-target="form-login">Login</button>
+              <button class="tab-btn" data-target="form-register">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active">
+              <h2>Welcome Back</h2>
+              <p class="subtitle">Securely authenticate to your vault.</p>
+              <div class="input-group">
+                <label for="login-user">Username</label>
+                <input type="text" id="login-user" required autocomplete="username">
+              </div>
+              <div class="input-group">
+                <label for="login-pass">Password</label>
+                <input type="password" id="login-pass" required autocomplete="current-password">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                Authenticate <span class="spinner" id="login-spinner"></span>
+              </button>
+              <div class="form-error" id="login-error"></div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="auth-form">
+              <h2>Create Vault</h2>
+              <p class="subtitle">Keys will be generated locally.</p>
+              <div class="input-group">
+                <label for="reg-user">Username</label>
+                <input type="text" id="reg-user" required autocomplete="username">
+              </div>
+              <div class="input-group">
+                <label for="reg-pass">Password</label>
+                <input type="password" id="reg-pass" required autocomplete="new-password">
+              </div>
+              <div class="input-group">
+                <label for="reg-name">Full Name (Encrypted)</label>
+                <input type="text" id="reg-name" required>
+              </div>
+              <div class="input-group">
+                <label for="reg-email">Email (Encrypted)</label>
+                <input type="email" id="reg-email" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                Generate Keys & Register <span class="spinner" id="reg-spinner"></span>
+              </button>
+              <div class="form-error" id="reg-error"></div>
+            </form>
+          </div>
+          
+          <div class="db-inspector-card glass-panel mt-4">
+            <div class="flex-between mb-2">
+              <h3>🔒 LocalStorage Inspector</h3>
+              <button id="btn-db-refresh" class="btn btn-small">Refresh</button>
+            </div>
+            <p class="text-sm text-muted mb-3">Notice how everything is stored as Hex Ciphertext (AES-CBC + HMAC). The database is completely opaque.</p>
+            <pre id="db-raw-dump" class="code-block"></pre>
+            <button id="btn-db-clear" class="btn btn-danger btn-small mt-2">Clear All Data</button>
+          </div>
+        </section>
+
+        <!-- ════════ DASHBOARD VIEW ════════ -->
+        <section id="view-dashboard" class="view">
+          <div class="dashboard-grid">
+            
+            <!-- Profile Column -->
+            <div class="col-profile">
+              <div class="profile-card glass-panel mb-4">
+                <h3>Your Decrypted Profile</h3>
+                <div id="profile-content" class="profile-details">
+                  <!-- Injected by JS -->
+                </div>
+              </div>
+
+              <div class="key-exchange-card glass-panel">
+                <h3>Lab 7: ECC Key Exchange Demo</h3>
+                <p class="text-sm text-muted mb-3">Simulates a Diffie-Hellman key exchange between you and a generated peer using your Lab 7 ECC module.</p>
+                <button id="btn-demo-ecc" class="btn btn-secondary btn-block">Run ECC Handshake</button>
+                <pre id="ecc-output" class="code-block mt-3 hidden"></pre>
+              </div>
+            </div>
+
+            <!-- Posts Column -->
+            <div class="col-posts">
+              <div class="compose-card glass-panel mb-4">
+                <h3>New Encrypted Post</h3>
+                <form id="form-post">
+                  <div class="input-group">
+                    <input type="text" id="post-title" placeholder="Post Title" required>
+                  </div>
+                  <div class="input-group">
+                    <textarea id="post-body" rows="3" placeholder="Write something secret..." required></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Encrypt & Post</button>
+                </form>
+              </div>
+
+              <div class="feed-header flex-between mb-2">
+                <h3>Secure Feed</h3>
+                <button id="btn-refresh-feed" class="btn btn-small">Refresh</button>
+              </div>
+              <div id="posts-feed" class="posts-feed">
+                <!-- Posts injected by JS -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- SIDEBAR: LIVE CRYPTO CONSOLE -->
+    <aside class="crypto-console glass-panel" id="crypto-console">
+      <div class="console-header">
+        <div class="console-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          Live Crypto Logs
+        </div>
+        <div>
+          <button id="btn-console-clear" class="btn-icon" title="Clear Logs">🗑️</button>
+          <button id="btn-console-toggle" class="btn-icon">◀ Hide</button>
+        </div>
+      </div>
+      <div class="console-body" id="console-entries">
+        <!-- Logs injected by JS -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Scripts: Dependencies first -->
+  <script src="js/cryptoLog.js"></script>
+  <script src="js/keyManager.js"></script>
+  <script src="js/crypto.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/posts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
